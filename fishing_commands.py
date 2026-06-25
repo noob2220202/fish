@@ -507,9 +507,7 @@ async def pet_fusion_execute_command(update: Update, context: ContextTypes.DEFAU
             # 합성 성공
             if rule["target"] == "초신성":
                 new_pet = game.get_random_pet("초신성")
-                # 초신성은 무제한이므로 랜덤으로 선택
-                supernova_names = ["아톰", "라", "호루스", "세트", "아누비스"]
-                new_pet["name"] = random.choice(supernova_names)
+                new_pet["name"] = chosen_supernova
             elif rule["target"] == "레전드":
                 new_pet = game.get_random_pet("레전드")
                 new_pet["name"] = "포세이돈"
@@ -518,6 +516,9 @@ async def pet_fusion_execute_command(update: Update, context: ContextTypes.DEFAU
 
             user["pets_owned"].append(new_pet)
             database.save_user(user["id"])
+
+            if rule["target"] == "초신성":
+                database.update_supernova_owner(chosen_supernova, user["id"])
 
             result_msg = (
                 f"✨ <b>합성 성공!</b>\n"

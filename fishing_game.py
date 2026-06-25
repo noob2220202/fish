@@ -1077,8 +1077,18 @@ def open_pet_box(user: dict, box_name: str) -> tuple:
         weights = list(chances.values())
         chosen_rarity = random.choices(rarities, weights=weights, k=1)[0]
 
+        # 초신성 등급은 전체 5명 한정 소유라 주인 없는 이름만 뽑아야 함
+        chosen_supernova = None
+        if chosen_rarity == "초신성":
+            available_supernovas = [name for name, owner in state.supernova_pet_owners.items() if owner is None]
+            if not available_supernovas:
+                return False, "❗ 현재 소유 가능한 초신성 펫이 없습니다.", {}
+            chosen_supernova = random.choice(available_supernovas)
+
         # 펫 생성
         new_pet = get_random_pet(chosen_rarity)
+        if chosen_supernova:
+            new_pet["name"] = chosen_supernova
 
         # 코인 차감 및 펫 추가
         user["coin"] = user.get("coin", 0) - cost
@@ -1089,6 +1099,9 @@ def open_pet_box(user: dict, box_name: str) -> tuple:
             user["pets_owned"] = []
 
         user["pets_owned"].append(new_pet)
+
+        if chosen_supernova:
+            database.update_supernova_owner(chosen_supernova, user["id"])
 
         success_msg = (
             f"🎁 {box_name} 구매 완료! ({cost:,}골드 소모)\n"
