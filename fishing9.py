@@ -153,6 +153,7 @@ def register_admin_commands(application):
 
         # 시스템 관리
         (r"^/공지$", admin.announcement_command),
+        (r"^/디엠$", admin.dm_broadcast_command),
         (r"^/점검$", admin.maintenance_on),
         (r"^/끝$", admin.maintenance_off),
 

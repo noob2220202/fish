@@ -656,6 +656,42 @@ async def announcement_command(update: Update, context: ContextTypes.DEFAULT_TYP
 
 
 @auth.admin_only
+async def dm_broadcast_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """전체 유저(DM) + 전체 그룹에 답장한 메시지를 그대로 전달 (관리자 전용, /디엠)"""
+    try:
+        replied = update.message.reply_to_message
+        if not replied:
+            await update.effective_message.reply_text("⚠️ 전달할 메시지에 답장(reply) 형태로 /디엠을 입력하세요.")
+            return
+
+        from_chat_id = replied.chat_id
+        message_id = replied.message_id
+
+        targets = set(database.get_all_user_ids()) | set(database.get_all_approved_chats())
+
+        success_count = 0
+        fail_count = 0
+        for chat_id in targets:
+            try:
+                await context.bot.forward_message(
+                    chat_id=chat_id,
+                    from_chat_id=from_chat_id,
+                    message_id=message_id
+                )
+                success_count += 1
+            except Exception as e:
+                fail_count += 1
+                print(f"디엠 전달 실패: {chat_id} - {e}")
+
+        await update.effective_message.reply_text(
+            f"✅ 전달 완료! (성공 {success_count}건 / 실패 {fail_count}건, 총 대상 {len(targets)}곳)"
+        )
+    except Exception as e:
+        print(f"디엠 전달 명령어 오류: {e}")
+        await update.effective_message.reply_text("❗ 전달 중 오류가 발생했습니다.")
+
+
+@auth.admin_only
 async def maintenance_on(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """점검 모드 활성화 (관리자 전용)"""
     try:

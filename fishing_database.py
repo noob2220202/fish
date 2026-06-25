@@ -421,6 +421,19 @@ def get_all_approved_chats() -> List[int]:
         return []
 
 
+def get_all_user_ids() -> List[int]:
+    """등록된 전체 사용자(한 번이라도 봇과 상호작용한 유저) ID 목록 조회"""
+    try:
+        with get_db_connection() as conn:
+            c = conn.cursor()
+            c.execute("SELECT user_id FROM users")
+            rows = c.fetchall()
+            return [row[0] for row in rows]
+    except Exception as e:
+        print(f"전체 사용자 ID 목록 조회 오류: {e}")
+        return []
+
+
 # =============================================================================
 # 사용자 데이터 관리 (타입 안전성 강화)
 # =============================================================================
