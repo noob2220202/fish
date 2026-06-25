@@ -30,11 +30,12 @@ ad_cooldowns: dict = {}  # {user_id: last_ad_time}
 pending_ad_confirmations: dict = {}  # {user_id: {ad_name, reward_info}}
 
 # 암호화폐 시스템
+# (pending_crypto_trades/pending_futures_trades 는 미사용 legacy/crypto_trading.py 가
+#  쓰던 확인대기 패턴의 잔재였고, 현재 사용 중인 거래 로직은 즉시 체결 방식이라
+#  실제로는 어디서도 참조되지 않아 제거했다.)
 current_prices: dict = {}
 price_changes: dict = {}  # 24시간 변동률
 admin_price_manipulation: dict = {}
-pending_crypto_trades: dict = {}
-pending_futures_trades: dict = {}
 pending_coingive: dict = {}
 pending_coinremove: dict = {}
 
@@ -56,9 +57,4 @@ macro_suspects: dict = {}  # {user_id: consecutive_count}
 supernova_pet_owners: dict = {}
 
 # 경매장 시스템
-auction_items: dict = {}
-auction_counter: int = 1
-pending_auction_registration: dict = {}
-pending_auction_pet_selection: dict = {}
-pending_auction_title_selection: dict = {}
 pending_auction_price_input: dict = {}
